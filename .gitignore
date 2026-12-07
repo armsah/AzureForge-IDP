@@ -464,3 +464,6 @@ terraform.rc
 
 # Provisioning desired-state artifacts
 !provisioning/services/**/*.tfvars.json
+
+# Local module test provider lock files
+infra/modules/**/.terraform.lock.hcl
