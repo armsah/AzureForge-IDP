@@ -1,262 +1,57 @@
 # AzureForge Guardrails
 
-## Purpose
+AzureForge restricts service configuration to approved infrastructure patterns. Validation provides early feedback, while Terraform and Azure Policy enforce supported infrastructure boundaries.
 
-AzureForge guardrails define the organizational constraints applied to services created through the platform.
+## Required controls
 
-Guardrails are divided into:
+Supported workloads use managed identity, and GitHub Actions authenticates to Azure through Microsoft Entra workload identity federation rather than stored client secrets.
 
-- **mandatory controls** — requirements that cannot be disabled by normal service configuration;
-- **defaults** — secure or operationally preferred values that may support an approved override;
-- **restricted choices** — values selected from a platform-maintained catalog.
+Resources must use platform naming conventions and include the following tags where supported:
 
-The implementation of these controls is introduced incrementally across P1-P13.
+| Tag           | Requirement                           |
+| ------------- | ------------------------------------- |
+| `service`     | Identifies the application service    |
+| `team`        | Identifies the owning team            |
+| `environment` | Identifies the deployment environment |
+| `managed-by`  | Must equal `azureforge`               |
+| `criticality` | Identifies service criticality        |
 
-## Mandatory Controls
+Privileged infrastructure changes are intended to pass through GitHub review. Enforced approvals and deployment restrictions require the corresponding GitHub repository and environment protection settings.
 
-### Managed workload identity
+Managed environments use approved remote Terraform state rather than locally maintained state.
 
-Supported workloads use managed identity or workload identity.
+## Supported configuration
 
-Long-lived Azure client secrets are not part of the golden path.
+The primary runtime is .NET, with Azure Container Apps as the standard compute target. PostgreSQL and Service Bus are approved optional dependencies; Kubernetes namespace provisioning is available only against an externally managed AKS cluster.
 
-Expected enforcement:
+Deployments are restricted to `westeurope` and `northeurope`.
 
-- service-spec validation;
-- Terraform module design;
-- GitHub OIDC for CI/CD.
-
-### Mandatory tags
-
-Every supported resource must include, where the Azure resource type supports tagging:
-
-- `service`;
-- `team`;
-- `environment`;
-- `managed-by`;
-- `criticality`.
-
-Recommended value:
-
-```text
-managed-by = azureforge
-```
-
-Expected enforcement:
-
-- Terraform module inputs;
-- Terraform checks;
-- Azure Policy where appropriate.
-
-### Standard naming
-
-Resources follow AzureForge naming conventions.
-
-Application teams provide semantic identifiers such as service and environment names but do not directly construct resource names.
-
-Expected enforcement:
-
-- generation logic;
-- Terraform locals/modules.
-
-### Reviewed privileged changes
-
-Privileged infrastructure changes must be represented by reviewed desired state before application.
-
-Expected enforcement:
-
-- pull requests;
-- GitHub branch protection;
-- CODEOWNERS/review rules where appropriate;
-- protected GitHub environments for production in later phases.
-
-### Remote Terraform state
-
-Provisioned infrastructure uses approved remote Terraform state rather than local state.
-
-Expected enforcement:
-
-- P3 bootstrap;
-- generated backend configuration.
-
-### Observability baseline
-
-Supported services receive standard logging, diagnostics, and monitoring integration.
-
-Expected enforcement:
-
-- Terraform modules;
-- policy checks;
-- P8 monitoring configuration.
-
-## Defaults
-
-### Public ingress
-
-Default:
-
-```yaml
-security:
-  publicIngress: false
-```
-
-Public ingress must be explicitly requested and may be restricted by policy.
-
-### Application Insights
-
-Default:
-
-```yaml
-observability:
-  appInsights: true
-```
-
-Disabling platform monitoring is not part of the initial golden path.
-
-### Standard alerts
-
-Default:
-
-```yaml
-observability:
-  alerts: standard
-```
-
-Alert profiles are controlled by the platform catalog.
-
-### Development scaling
-
-Development workloads should use conservative scaling defaults.
-
-Example:
+The baseline service configuration uses:
 
 ```yaml
 compute:
   minReplicas: 0
   maxReplicas: 5
+
+security:
+  publicIngress: false
+  workloadIdentity: true
+
+observability:
+  appInsights: true
+  alerts: standard
 ```
 
-Limits will be validated against catalog rules.
+Public ingress requires an explicit request and remains subject to platform policy. Application teams cannot provide arbitrary Azure regions, resource SKUs, subscription-wide permissions or raw Terraform through the service specification.
 
-### Development budget
+## Enforcement
 
-Development environments should declare or inherit a monthly budget.
+The CLI validates the service contract before Terraform variable generation. Terraform modules apply standardized configuration, while Azure Policy provides authoritative enforcement for selected Azure resource constraints.
 
-Budget automation is introduced in P11.
+Live negative tests demonstrated rejection of resources deployed to an unapproved region, resources missing the `criticality` tag and resources using an invalid `managed-by` value.
 
-## Restricted Choices
+Cost budgets provide monitoring rather than spending limits. Environment TTL is validated but does not automatically destroy resources. Drift detection reports unexpected changes without applying remediation.
 
-### Azure regions
+These controls define the current development golden path. Production adoption would require stricter deployment permissions, review enforcement and additional networking controls.
 
-Services may deploy only to approved regions.
-
-The exact allow-list is environment/platform configuration rather than an arbitrary service-spec value.
-
-Example initial catalog:
-
-```text
-westeurope
-northeurope
-```
-
-The final allow-list should reflect the organization hosting the platform.
-
-### Compute
-
-Initial approved compute:
-
-```text
-container-apps
-```
-
-AKS namespace support is optional and introduced later in P12.
-
-### Runtime
-
-Initial approved runtime:
-
-```text
-dotnet
-```
-
-Supported runtime versions are maintained by the catalog.
-
-### Data services
-
-Initial approved relational database capability:
-
-```text
-postgres
-```
-
-AzureForge controls allowed SKUs, networking options, backups, diagnostics, and other baseline settings.
-
-### Messaging
-
-Initial approved messaging capability:
-
-```text
-servicebus
-```
-
-AzureForge controls namespace-level configuration and supported entity defaults.
-
-## Prohibited Golden-Path Configurations
-
-The following are outside the standard AzureForge path:
-
-- arbitrary Azure regions;
-- arbitrary Azure SKUs;
-- subscription-wide workload permissions;
-- stored Azure client secrets for GitHub Actions;
-- local Terraform state for managed environments;
-- missing mandatory ownership tags;
-- unsupported compute targets;
-- arbitrary raw Terraform supplied through a service specification;
-- bypassing the pull-request provisioning boundary;
-- unmanaged infrastructure that pretends to be AzureForge-managed.
-
-## Guardrail Enforcement Layers
-
-AzureForge uses defense in depth.
-
-```text
-Service Spec
-    |
-    v
-Schema / CLI Validation
-    |
-    v
-Catalog Constraints
-    |
-    v
-Generated Terraform
-    |
-    v
-Terraform / Policy Checks
-    |
-    v
-Pull Request Review
-    |
-    v
-Azure Policy
-```
-
-Not every guardrail needs to exist at every layer. Controls should be placed where they provide useful early feedback and authoritative enforcement.
-
-## Phase Mapping
-
-| Guardrail | Primary implementation phase |
-| --- | --- |
-| Service-spec validation | P1 |
-| Approved module composition | P2 |
-| Secretless GitHub authentication | P3 |
-| Deterministic desired state | P4 |
-| Human review boundary | P5 |
-| Container Apps defaults | P6 |
-| PaaS catalog constraints | P7 |
-| Monitoring baseline | P8 |
-| Azure Policy/tag/region checks | P9 |
-| Drift detection | P10 |
-| Cost and TTL controls | P11 |
-| Optional AKS constraints | P12 |
+[Architecture](architecture/overview.md) · [Golden path](golden-path.md)

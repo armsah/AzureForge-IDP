@@ -1,69 +1,32 @@
-# ADR-0001: Use Pull-Request-Driven Infrastructure Provisioning
+# ADR-0001: Pull-Request-Driven Infrastructure Provisioning
 
-- Status: Accepted
-- Date: 2026-08-29
+**Status:** Accepted  
+**Date:** 2026-08-29
 
 ## Context
 
-AzureForge requires a way to provision Azure infrastructure requested through a developer-facing CLI or API.
+AzureForge needs to provision infrastructure requested through a developer-facing interface without granting that interface broad Azure subscription permissions.
 
-One option is to grant the AzureForge API broad Azure subscription permissions and allow it to execute Terraform directly.
-
-That approach creates a large authorization boundary around an internet- or network-accessible application service. A defect or compromise in the control API could potentially expose the same privileges used for infrastructure provisioning.
-
-AzureForge also needs infrastructure changes to be reviewable and suitable for policy validation.
+Executing Terraform directly from a control API would simplify provisioning but increase the impact of an application defect or compromised service identity. Infrastructure changes also need to remain inspectable before execution.
 
 ## Decision
 
-AzureForge will use a pull-request-driven provisioning model.
+AzureForge uses GitHub pull requests as the boundary between developer intent and privileged infrastructure operations.
 
-The CLI or control API will:
+The .NET CLI validates service specifications and generates deterministic Terraform desired state. A GitHub Actions workflow places the generated configuration in a pull request without accessing Azure.
 
-1. validate the requested service specification;
-2. generate deterministic desired state;
-3. create a GitHub pull request or equivalent provisioning artifact.
-
-A GitHub Actions workflow will perform Terraform operations after the required review and policy checks.
-
-GitHub Actions will authenticate to Azure using Microsoft Entra workload identity federation rather than a stored Azure client secret.
-
-The AzureForge API will not require broad `Owner` or `Contributor` access to Azure subscriptions.
+Following review and merge, separate provisioning workflows execute Terraform using Microsoft Entra workload identity federation. The CI path does not require long-lived Azure client secrets.
 
 ## Consequences
 
-### Positive
+This design provides a version-controlled infrastructure change history and keeps privileged Azure permissions out of the developer-facing interface. Reviewers can inspect generated configuration, and Terraform plans can be evaluated before application.
 
-- privileged Azure permissions are separated from the developer-facing API;
-- infrastructure changes are reviewable;
-- Terraform plans can be inspected before apply;
-- policy checks can run before privileged execution;
-- Git history provides an audit trail;
-- GitHub OIDC removes long-lived Azure credentials from CI;
-- branch protection and protected environments can provide additional production controls.
+The trade-off is a longer provisioning process with a dependency on GitHub availability and workflow configuration. Production use would also require enforced review rules, protected environments and appropriately scoped deployment identities.
 
-### Negative
+## Alternatives considered
 
-- provisioning is not instantaneous;
-- GitHub becomes part of the platform's critical provisioning path;
-- pull-request and workflow lifecycle state must be surfaced to users;
-- repository conventions and generated-file ownership must be managed carefully.
+**Direct Terraform execution from the platform API** was rejected because it would expand the API's privileged security boundary.
 
-## Alternatives Considered
+**Application teams running Terraform independently** was rejected because it would undermine standardized provisioning and central governance.
 
-### Direct Terraform execution from the AzureForge API
-
-Rejected for the initial design because it would require significantly more privileged API identity and a larger security boundary.
-
-### Application teams run Terraform manually
-
-Rejected because it does not provide a consistent self-service platform experience and makes policy enforcement and workflow standardization harder.
-
-## Follow-Up
-
-Implementation is introduced across:
-
-- P3 — GitHub OIDC bootstrap;
-- P4 — deterministic desired-state generation;
-- P5 — pull-request-driven provisioning workflow;
-- P9 — policy checks;
-- P10 — scheduled drift detection.
+The chosen model favors controlled infrastructure changes over immediate provisioning.
