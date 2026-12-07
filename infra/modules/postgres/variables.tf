@@ -13,7 +13,7 @@ variable "server_name" {
 }
 
 variable "database_name" {
-  description = "Application database created on the PostgreSQL Flexible Server."
+  description = "PostgreSQL application database name."
   type        = string
 
   validation {
@@ -23,7 +23,7 @@ variable "database_name" {
 }
 
 variable "resource_group_name" {
-  description = "Resource group in which PostgreSQL resources are created."
+  description = "Resource group for PostgreSQL resources."
   type        = string
 }
 
@@ -100,6 +100,6 @@ variable "public_network_access_enabled" {
 }
 
 variable "tags" {
-  description = "AzureForge tags applied to PostgreSQL resources."
+  description = "PostgreSQL resource tags."
   type        = map(string)
 }

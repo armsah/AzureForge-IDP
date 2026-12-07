@@ -1,15 +1,15 @@
 output "budget_id" {
-  description = "Resource ID of the AzureForge resource-group consumption budget."
+  description = "Resource group budget ID."
   value       = azurerm_consumption_budget_resource_group.this.id
 }
 
 output "budget_name" {
-  description = "Name of the AzureForge resource-group consumption budget."
+  description = "Resource group budget name."
   value       = azurerm_consumption_budget_resource_group.this.name
 }
 
 output "monthly_budget_eur" {
-  description = "Configured monthly Azure cost budget in EUR."
+  description = "Monthly Azure budget in EUR."
   value       = azurerm_consumption_budget_resource_group.this.amount
 }
 

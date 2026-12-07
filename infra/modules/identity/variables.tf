@@ -9,7 +9,7 @@ variable "name" {
 }
 
 variable "resource_group_name" {
-  description = "Resource group in which the identity is created."
+  description = "Resource group for the managed identity."
   type        = string
 }
 
@@ -19,6 +19,6 @@ variable "location" {
 }
 
 variable "tags" {
-  description = "AzureForge tags applied to the identity."
+  description = "Managed identity tags."
   type        = map(string)
 }

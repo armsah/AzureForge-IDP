@@ -12,12 +12,12 @@ run "creates_monthly_resource_group_budget" {
 
   assert {
     condition     = azurerm_consumption_budget_resource_group.this.amount == 80
-    error_message = "The AzureForge monthly budget must use the requested EUR amount."
+    error_message = "The monthly budget must match the requested EUR amount."
   }
 
   assert {
     condition     = azurerm_consumption_budget_resource_group.this.time_grain == "Monthly"
-    error_message = "The AzureForge consumption budget must reset monthly."
+    error_message = "The consumption budget must reset monthly."
   }
 
   assert {
@@ -30,7 +30,7 @@ run "creates_monthly_resource_group_budget" {
 
   assert {
     condition     = length(azurerm_consumption_budget_resource_group.this.notification) == 2
-    error_message = "The AzureForge budget must contain actual and forecasted cost notifications."
+    error_message = "The budget must include actual and forecasted cost notifications."
   }
 
   assert {

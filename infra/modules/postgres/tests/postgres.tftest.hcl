@@ -4,16 +4,16 @@ run "creates_postgres_golden_path" {
   command = plan
 
   variables {
-    server_name           = "psql-pricing-api-dev-weu"
-    database_name         = "pricing"
-    resource_group_name   = "rg-pricing-api-dev-weu"
-    location              = "westeurope"
-    postgres_version      = "16"
-    administrator_login   = "azureforgeadmin"
+    server_name            = "psql-pricing-api-dev-weu"
+    database_name          = "pricing"
+    resource_group_name    = "rg-pricing-api-dev-weu"
+    location               = "westeurope"
+    postgres_version       = "16"
+    administrator_login    = "azureforgeadmin"
     administrator_password = "Test-Only-P7-Password-123!"
-    sku_name              = "B_Standard_B1ms"
-    storage_mb            = 32768
-    backup_retention_days = 7
+    sku_name               = "B_Standard_B1ms"
+    storage_mb             = 32768
+    backup_retention_days  = 7
 
     tags = {
       service     = "pricing-api"
@@ -26,17 +26,17 @@ run "creates_postgres_golden_path" {
 
   assert {
     condition     = azurerm_postgresql_flexible_server.this.version == "16"
-    error_message = "The PostgreSQL golden path must use the requested PostgreSQL version."
+    error_message = "PostgreSQL must use the requested version."
   }
 
   assert {
     condition     = azurerm_postgresql_flexible_server.this.sku_name == "B_Standard_B1ms"
-    error_message = "The PostgreSQL golden path must use the requested compute SKU."
+    error_message = "PostgreSQL must use the requested compute SKU."
   }
 
   assert {
     condition     = azurerm_postgresql_flexible_server.this.public_network_access_enabled == false
-    error_message = "The PostgreSQL golden path must disable public network access by default."
+    error_message = "PostgreSQL must disable public network access by default."
   }
 
   assert {

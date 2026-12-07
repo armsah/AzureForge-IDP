@@ -30,6 +30,6 @@ variable "log_retention_days" {
 }
 
 variable "tags" {
-  description = "AzureForge tags applied to monitoring resources."
+  description = "Monitoring resource tags."
   type        = map(string)
 }

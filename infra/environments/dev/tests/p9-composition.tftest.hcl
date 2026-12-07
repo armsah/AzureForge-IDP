@@ -37,14 +37,14 @@ run "composes_azureforge_governance_baseline" {
 
   assert {
     condition     = module.governance.policy_assignment_count == 7
-    error_message = "The dev composition must apply all seven AzureForge governance policy assignments."
+    error_message = "The environment must include all seven governance policy assignments."
   }
 
   assert {
     condition = (
       length(module.governance.required_tag_assignment_ids) == 5
     )
-    error_message = "The dev composition must include all five mandatory AzureForge tag assignments."
+    error_message = "The environment must include all five required-tag assignments."
   }
 
   assert {
@@ -58,7 +58,7 @@ run "composes_azureforge_governance_baseline" {
       ] :
       contains(keys(module.governance.required_tag_assignment_ids), required_tag)
     ])
-    error_message = "The dev composition must preserve the complete AzureForge mandatory-tag contract."
+    error_message = "The environment must enforce all required tags."
   }
 }
 

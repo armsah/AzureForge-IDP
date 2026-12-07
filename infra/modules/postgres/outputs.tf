@@ -9,7 +9,7 @@ output "server_name" {
 }
 
 output "fqdn" {
-  description = "Fully qualified domain name of the PostgreSQL Flexible Server."
+  description = "PostgreSQL Flexible Server FQDN."
   value       = azurerm_postgresql_flexible_server.this.fqdn
 }
 

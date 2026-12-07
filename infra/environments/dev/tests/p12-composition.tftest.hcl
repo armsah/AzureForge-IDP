@@ -43,17 +43,17 @@ run "composes_governed_aks_namespace" {
 
   assert {
     condition     = module.aks_namespace[0].namespace_name == "pricing-api"
-    error_message = "The dev composition must provision the deterministic AzureForge namespace."
+    error_message = "The namespace must match the service name."
   }
 
   assert {
     condition     = module.aks_namespace[0].resource_quota_name == "azureforge-quota"
-    error_message = "The dev composition must attach the standard ResourceQuota."
+    error_message = "The namespace must include the standard ResourceQuota."
   }
 
   assert {
     condition     = module.aks_namespace[0].limit_range_name == "azureforge-default-limits"
-    error_message = "The dev composition must attach the standard LimitRange."
+    error_message = "The namespace must include the standard LimitRange."
   }
 }
 

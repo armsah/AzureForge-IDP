@@ -4,10 +4,10 @@ run "creates_standard_namespace_and_queues" {
   command = plan
 
   variables {
-    namespace_name     = "sb-pricing-api-dev-weu"
+    namespace_name      = "sb-pricing-api-dev-weu"
     resource_group_name = "rg-pricing-api-dev-weu"
-    location           = "westeurope"
-    sku                = "Standard"
+    location            = "westeurope"
+    sku                 = "Standard"
 
     queue_names = [
       "price-update"
@@ -24,7 +24,7 @@ run "creates_standard_namespace_and_queues" {
 
   assert {
     condition     = azurerm_servicebus_namespace.this.sku == "Standard"
-    error_message = "The Service Bus golden path must use the requested Standard SKU."
+    error_message = "Service Bus must use the requested Standard SKU."
   }
 
   assert {
@@ -37,9 +37,9 @@ run "creates_standard_namespace_and_queues" {
     error_message = "The requested Service Bus queue must be provisioned."
   }
 
-    assert {
+  assert {
     condition     = azurerm_servicebus_namespace.this.local_auth_enabled == false
-    error_message = "The Service Bus golden path must disable local authentication."
+    error_message = "Service Bus must disable local authentication."
   }
 }
 

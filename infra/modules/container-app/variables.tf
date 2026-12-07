@@ -19,7 +19,7 @@ variable "container_app_name" {
 }
 
 variable "resource_group_name" {
-  description = "Resource group in which Container Apps resources are created."
+  description = "Resource group for Container Apps resources."
   type        = string
 }
 
@@ -34,7 +34,7 @@ variable "log_analytics_workspace_id" {
 }
 
 variable "managed_identity_id" {
-  description = "Resource ID of the user-assigned managed identity attached to the Container App."
+  description = "User-assigned managed identity resource ID."
   type        = string
 }
 
@@ -95,6 +95,6 @@ variable "max_replicas" {
 }
 
 variable "tags" {
-  description = "AzureForge tags applied to Container Apps resources."
+  description = "Container Apps resource tags."
   type        = map(string)
 }

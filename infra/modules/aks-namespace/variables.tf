@@ -1,5 +1,5 @@
 variable "namespace_name" {
-  description = "Kubernetes namespace provisioned for the AzureForge service."
+  description = "Kubernetes namespace for the service."
   type        = string
 
   validation {
@@ -13,7 +13,7 @@ variable "namespace_name" {
 }
 
 variable "labels" {
-  description = "Labels applied to the AzureForge namespace."
+  description = "Namespace labels."
   type        = map(string)
   default     = {}
 }

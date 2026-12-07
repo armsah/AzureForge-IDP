@@ -13,7 +13,7 @@ variable "namespace_name" {
 }
 
 variable "resource_group_name" {
-  description = "Resource group in which Service Bus resources are created."
+  description = "Resource group for Service Bus resources."
   type        = string
 }
 
@@ -48,6 +48,6 @@ variable "queue_names" {
 }
 
 variable "tags" {
-  description = "AzureForge tags applied to the Service Bus namespace."
+  description = "Service Bus namespace tags."
   type        = map(string)
 }

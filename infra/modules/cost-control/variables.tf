@@ -1,5 +1,5 @@
 variable "resource_group_id" {
-  description = "Resource group scope where the AzureForge monthly cost budget is enforced."
+  description = "Resource group scope for the monthly budget."
   type        = string
 
   validation {
@@ -12,7 +12,7 @@ variable "resource_group_id" {
 }
 
 variable "budget_name" {
-  description = "Name of the AzureForge resource-group consumption budget."
+  description = "Resource group budget name."
   type        = string
 
   validation {
@@ -22,7 +22,7 @@ variable "budget_name" {
 }
 
 variable "monthly_budget_eur" {
-  description = "Monthly Azure cost budget in EUR for the service environment."
+  description = "Monthly Azure budget in EUR."
   type        = number
 
   validation {

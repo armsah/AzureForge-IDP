@@ -1,5 +1,5 @@
 variable "resource_group_id" {
-  description = "Resource group scope where AzureForge governance policies are assigned."
+  description = "Resource group scope for governance policies."
   type        = string
 
   validation {
@@ -12,7 +12,7 @@ variable "resource_group_id" {
 }
 
 variable "allowed_locations" {
-  description = "Azure regions approved by the AzureForge golden path."
+  description = "Approved Azure regions."
   type        = set(string)
 
   default = [
@@ -33,7 +33,7 @@ variable "allowed_locations" {
 }
 
 variable "required_tags" {
-  description = "AzureForge tags that every taggable service resource must contain."
+  description = "Required tags for taggable service resources."
   type        = set(string)
 
   default = [
@@ -73,7 +73,7 @@ variable "required_tags" {
 }
 
 variable "managed_by_value" {
-  description = "Required value of the AzureForge managed-by tag."
+  description = "Required managed-by tag value."
   type        = string
   default     = "azureforge"
 

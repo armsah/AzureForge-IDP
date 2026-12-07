@@ -14,12 +14,12 @@ variable "location" {
 
   validation {
     condition     = contains(["westeurope", "northeurope"], lower(var.location))
-    error_message = "Location must be one of the AzureForge P2 approved regions: westeurope, northeurope."
+    error_message = "Location must be westeurope or northeurope."
   }
 }
 
 variable "tags" {
-  description = "Mandatory AzureForge tags applied to the resource group."
+  description = "Required resource group tags."
   type        = map(string)
 
   validation {

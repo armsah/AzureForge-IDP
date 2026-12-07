@@ -37,12 +37,12 @@ run "composes_standard_observability_by_default" {
 
   assert {
     condition     = module.observability.workbook_display_name == "pricing-api-dev-observability"
-    error_message = "The dev composition must create the deterministic AzureForge observability workbook."
+    error_message = "The workbook name must match the naming convention."
   }
 
   assert {
     condition     = module.observability.standard_alert_count == 2
-    error_message = "The standard alert policy must compose both AzureForge metric alerts."
+    error_message = "The standard alert policy must create both metric alerts."
   }
 }
 
@@ -60,7 +60,7 @@ run "keeps_workbook_when_standard_alerts_are_disabled" {
 
   assert {
     condition     = module.observability.standard_alert_count == 0
-    error_message = "The none alert policy must not compose standard metric alerts."
+    error_message = "The none alert policy must not create metric alerts."
   }
 }
 

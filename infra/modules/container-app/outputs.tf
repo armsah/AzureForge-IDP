@@ -19,7 +19,7 @@ output "container_app_name" {
 }
 
 output "fqdn" {
-  description = "Fully qualified domain name of the Azure Container App ingress endpoint."
+  description = "Container App ingress FQDN."
   value       = azurerm_container_app.this.ingress[0].fqdn
 }
 

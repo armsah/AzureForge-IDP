@@ -15,7 +15,7 @@ run "creates_governed_service_namespace" {
 
   assert {
     condition     = kubernetes_namespace_v1.this.metadata[0].name == "pricing-api"
-    error_message = "AzureForge must create the deterministic service namespace."
+    error_message = "The namespace must match the service name."
   }
 
   assert {
@@ -30,7 +30,7 @@ run "creates_governed_service_namespace" {
 
   assert {
     condition     = kubernetes_resource_quota_v1.this.metadata[0].name == "azureforge-quota"
-    error_message = "AzureForge must attach the standard namespace ResourceQuota."
+    error_message = "The namespace must include the standard ResourceQuota."
   }
 
   assert {
@@ -40,7 +40,7 @@ run "creates_governed_service_namespace" {
 
   assert {
     condition     = kubernetes_limit_range_v1.this.metadata[0].name == "azureforge-default-limits"
-    error_message = "AzureForge must attach the standard container LimitRange."
+    error_message = "The namespace must include the standard LimitRange."
   }
 }
 

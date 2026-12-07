@@ -38,12 +38,12 @@ run "composes_monthly_cost_control" {
 
   assert {
     condition     = module.cost_control.monthly_budget_eur == 80
-    error_message = "The dev composition must pass the reviewed monthly budget to cost control."
+    error_message = "Cost control must receive the reviewed monthly budget."
   }
 
   assert {
     condition     = module.cost_control.budget_name == "budget-pricing-api-dev"
-    error_message = "The dev composition must create the deterministic AzureForge budget name."
+    error_message = "The budget name must match the naming convention."
   }
 }
 
