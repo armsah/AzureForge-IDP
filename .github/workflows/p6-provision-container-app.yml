@@ -50,7 +50,7 @@ jobs:
             exit 1
           fi
 
-      - name: Validate P6 desired state
+      - name: Validate desired state
         id: desired_state
         shell: bash
         run: |
@@ -69,12 +69,12 @@ jobs:
           fi
 
           if [[ "$environment" != "dev" ]]; then
-            echo "error: P6 supports environment=dev only"
+            echo "error: Only environment=dev is supported"
             exit 1
           fi
 
           if [[ "$compute_type" != "container-apps" ]]; then
-            echo "error: P6 supports compute_type=container-apps only"
+            echo "error: Only compute_type=container-apps is supported"
             exit 1
           fi
 

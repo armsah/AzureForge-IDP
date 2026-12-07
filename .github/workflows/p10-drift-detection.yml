@@ -72,12 +72,12 @@ jobs:
           fi
 
           if [[ "$environment" != "dev" ]]; then
-            echo "error: P10 supports environment=dev only"
+            echo "error: Only environment=dev is supported"
             exit 1
           fi
 
           if [[ "$compute_type" != "container-apps" ]]; then
-            echo "error: P10 supports compute_type=container-apps only"
+            echo "error: Only compute_type=container-apps is supported"
             exit 1
           fi
 
@@ -181,7 +181,7 @@ jobs:
         shell: bash
         run: |
           {
-            echo "## AzureForge P10 drift report"
+            echo "## AzureForge drift report"
             echo
             echo "| Field | Value |"
             echo "| --- | --- |"

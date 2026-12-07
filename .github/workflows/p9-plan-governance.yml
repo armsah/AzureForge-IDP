@@ -28,9 +28,7 @@ jobs:
       ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      # PostgreSQL already belongs to the existing Terraform object graph.
-      # The secret is required to produce a complete plan but is never
-      # stored in the reviewed provisioning artifact.
+      # Keep database credentials out of provisioning artifacts.
       TF_VAR_postgres_administrator_password: ${{ secrets.POSTGRES_ADMINISTRATOR_PASSWORD }}
 
     steps:
@@ -55,7 +53,7 @@ jobs:
             exit 1
           fi
 
-      - name: Validate P9 desired state
+      - name: Validate desired state
         id: desired_state
         shell: bash
         run: |
@@ -75,12 +73,12 @@ jobs:
           fi
 
           if [[ "$environment" != "dev" ]]; then
-            echo "error: P9 supports environment=dev only"
+            echo "error: Only environment=dev is supported"
             exit 1
           fi
 
           if [[ "$compute_type" != "container-apps" ]]; then
-            echo "error: P9 supports compute_type=container-apps only"
+            echo "error: Only compute_type=container-apps is supported"
             exit 1
           fi
 
