@@ -68,22 +68,22 @@ output "standard_alert_ids" {
 }
 
 output "standard_alert_count" {
-  description = "Number of AzureForge standard metric alerts composed for the service."
+  description = "Number of standard metric alerts."
   value       = module.observability.standard_alert_count
 }
 
 output "governance_policy_assignment_count" {
-  description = "Number of AzureForge governance policy assignments applied to the service resource group."
+  description = "Number of governance policy assignments."
   value       = module.governance.policy_assignment_count
 }
 
 output "allowed_locations_policy_assignment_id" {
-  description = "AzureForge allowed-locations policy assignment resource ID."
+  description = "Allowed-locations policy assignment ID."
   value       = module.governance.allowed_locations_assignment_id
 }
 
 output "managed_by_value_policy_assignment_id" {
-  description = "AzureForge managed-by value policy assignment resource ID."
+  description = "Managed-by policy assignment ID."
   value       = module.governance.managed_by_value_assignment_id
 }
 
@@ -93,11 +93,11 @@ output "aks_namespace_name" {
 }
 
 output "aks_namespace_resource_quota_name" {
-  description = "ResourceQuota applied to the AzureForge namespace."
+  description = "Namespace ResourceQuota name."
   value       = try(module.aks_namespace[0].resource_quota_name, null)
 }
 
 output "aks_namespace_limit_range_name" {
-  description = "LimitRange applied to the AzureForge namespace."
+  description = "Namespace LimitRange name."
   value       = try(module.aks_namespace[0].limit_range_name, null)
 }

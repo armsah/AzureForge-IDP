@@ -1,5 +1,5 @@
 variable "subscription_id" {
-  description = "Azure subscription ID used for the P3 bootstrap."
+  description = "Azure subscription ID for bootstrap resources."
   type        = string
 }
 

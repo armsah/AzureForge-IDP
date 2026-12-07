@@ -1,5 +1,5 @@
 variable "service_name" {
-  description = "AzureForge service name."
+  description = "Service name."
   type        = string
 }
 
@@ -59,12 +59,12 @@ variable "runtime_version" {
 }
 
 variable "compute_type" {
-  description = "AzureForge compute type."
+  description = "Compute type."
   type        = string
 
   validation {
     condition     = var.compute_type == "container-apps"
-    error_message = "The current golden path supports compute_type = container-apps only."
+    error_message = "Only compute_type = container-apps is supported."
   }
 }
 
@@ -127,7 +127,7 @@ variable "workload_identity" {
 
   validation {
     condition     = var.workload_identity
-    error_message = "The current golden path requires workload_identity = true."
+    error_message = "workload_identity must be true."
   }
 }
 
@@ -137,7 +137,7 @@ variable "application_insights_enabled" {
 }
 
 variable "alerts" {
-  description = "AzureForge alert policy applied to the service."
+  description = "Alert policy for the service."
   type        = string
 
   validation {
@@ -147,7 +147,7 @@ variable "alerts" {
 }
 
 variable "monthly_budget_eur" {
-  description = "Monthly Azure cost budget in EUR for the service environment."
+  description = "Monthly Azure budget in EUR."
   type        = number
 
   validation {
@@ -157,7 +157,7 @@ variable "monthly_budget_eur" {
 }
 
 variable "environment_ttl_days" {
-  description = "Maximum lifecycle in days for the disposable service environment."
+  description = "Maximum lifetime of the environment in days."
   type        = number
 
   validation {
@@ -170,12 +170,12 @@ variable "environment_ttl_days" {
 }
 
 variable "tags" {
-  description = "AzureForge generated resource tags."
+  description = "Resource tags."
   type        = map(string)
 }
 
 variable "aks_namespace_enabled" {
-  description = "Whether AzureForge composes a governed namespace on an externally managed AKS cluster."
+  description = "Enable a namespace on an externally managed AKS cluster."
   type        = bool
   default     = false
 }
