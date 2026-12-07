@@ -11,18 +11,18 @@ public static class GenerateCommand
     {
         var specArgument = new Argument<FileInfo>("spec")
         {
-            Description = "Path to an AzureForge YAML service specification."
+            Description = "Path to the YAML service specification."
         };
 
         var outputOption = new Option<FileInfo>("--output")
         {
-            Description = "Path for the generated Terraform variable JSON file.",
+            Description = "Output path for the Terraform variables JSON file.",
             Required = true
         };
 
         var command = new Command(
             "generate",
-            "Generate deterministic Terraform variables from an AzureForge service specification.")
+            "Generate deterministic Terraform variables from a service specification.")
         {
             specArgument,
             outputOption

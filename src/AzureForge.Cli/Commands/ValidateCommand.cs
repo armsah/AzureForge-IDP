@@ -10,10 +10,10 @@ public static class ValidateCommand
     {
         var specArgument = new Argument<FileInfo>("spec")
         {
-            Description = "Path to an AzureForge YAML service specification."
+            Description = "Path to the YAML service specification."
         };
 
-        var command = new Command("validate", "Validate an AzureForge service specification.")
+        var command = new Command("validate", "Validate a service specification.")
         {
             specArgument
         };

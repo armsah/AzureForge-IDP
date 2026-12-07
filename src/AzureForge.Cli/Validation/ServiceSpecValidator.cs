@@ -25,8 +25,8 @@ public sealed partial class ServiceSpecValidator
     }
 
     private static void ValidateLifecycle(
-    LifecycleDefinition lifecycle,
-    List<ValidationError> errors)
+        LifecycleDefinition lifecycle,
+        List<ValidationError> errors)
     {
         if (lifecycle.TtlDays < 1)
         {
@@ -66,12 +66,12 @@ public sealed partial class ServiceSpecValidator
     {
         if (!string.Equals(runtime.Language, "dotnet", StringComparison.OrdinalIgnoreCase))
         {
-            errors.Add(new("runtime.language", "P1 supports only 'dotnet'."));
+            errors.Add(new("runtime.language", "Only 'dotnet' is supported."));
         }
 
         if (runtime.Version != "10")
         {
-            errors.Add(new("runtime.version", "P1 supports only .NET version '10'."));
+            errors.Add(new("runtime.version", "Only .NET version '10' is supported."));
         }
     }
 
@@ -79,7 +79,7 @@ public sealed partial class ServiceSpecValidator
     {
         if (!string.Equals(compute.Type, "container-apps", StringComparison.OrdinalIgnoreCase))
         {
-            errors.Add(new("compute.type", "P1 supports only 'container-apps'."));
+            errors.Add(new("compute.type", "Only 'container-apps' is supported."));
         }
 
         if (compute.MinReplicas < 0)
@@ -94,7 +94,7 @@ public sealed partial class ServiceSpecValidator
 
         if (compute.MaxReplicas > 10)
         {
-            errors.Add(new("compute.maxReplicas", "must not exceed the P1 catalog limit of 10."));
+            errors.Add(new("compute.maxReplicas", "must not exceed 10."));
         }
 
         if (compute.MinReplicas > compute.MaxReplicas)
@@ -129,7 +129,7 @@ public sealed partial class ServiceSpecValidator
         {
             errors.Add(new(
                 "security.workloadIdentity",
-                "must be true; managed workload identity is mandatory on the golden path."));
+                "must be true; managed workload identity is required."));
         }
     }
 
@@ -141,12 +141,12 @@ public sealed partial class ServiceSpecValidator
         {
             errors.Add(new(
                 "observability.appInsights",
-                "must be true; Application Insights is required by the golden path."));
+                "must be true; Application Insights is required."));
         }
 
         if (!string.Equals(observability.Alerts, "standard", StringComparison.OrdinalIgnoreCase))
         {
-            errors.Add(new("observability.alerts", "P1 supports only the 'standard' alert profile."));
+            errors.Add(new("observability.alerts", "Only the 'standard' alert profile is supported."));
         }
     }
 
