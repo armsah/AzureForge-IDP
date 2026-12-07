@@ -1,67 +1,44 @@
-# P1 — CLI Service-Spec Validation
+# CLI Service Specification Validation
 
-## Goal
+The AzureForge CLI validates YAML service specifications before generating Terraform variables or provisioning infrastructure.
 
-P1 turns the P0 service specification into an executable contract.
-
-The AzureForge CLI validates YAML syntax and the initial golden-path rules before any Terraform generation or Azure provisioning occurs.
-
-## Command
-
-```text
-azforge validate <spec>
-```
-
-During development:
+## Usage
 
 ```powershell
 dotnet run --project src/AzureForge.Cli -- validate examples/pricing-api.yaml
 ```
 
-## Validation Layers
+The validator separates YAML parsing from domain validation. Specifications must deserialize into the typed service model and satisfy the supported platform constraints.
 
-P1 performs two validation layers:
+## Validation rules
 
-1. **Parsing** — YAML must deserialize into the typed AzureForge service model.
-2. **Domain/catalog validation** — the resulting service model must conform to the current P1 golden-path constraints.
+| Field                | Requirement                   |
+| -------------------- | ----------------------------- |
+| Service name         | Lowercase DNS-compatible name |
+| Owner                | Required                      |
+| Criticality          | `low`, `medium` or `high`     |
+| Runtime              | `dotnet`, version `10`        |
+| Compute              | `container-apps`              |
+| Minimum replicas     | At least 0                    |
+| Maximum replicas     | Between 1 and 10              |
+| Scaling              | Minimum cannot exceed maximum |
+| Service Bus queues   | Non-empty, unique names       |
+| Workload identity    | Required                      |
+| Application Insights | Required                      |
+| Alert profile        | `standard`                    |
+| Monthly budget       | Greater than zero             |
 
-P1 does not provision resources and does not generate Terraform.
+These rules describe the original validation baseline rather than general Azure limitations.
 
-## P1 Catalog Constraints
+## Exit codes
 
-The initial validator enforces:
+| Code | Meaning                               |
+| ---- | ------------------------------------- |
+| 0    | Valid specification                   |
+| 2    | Invalid CLI arguments                 |
+| 3    | File not found                        |
+| 4    | Invalid YAML or service specification |
 
-- service name uses a lowercase DNS-like naming form;
-- owner is required;
-- criticality is `low`, `medium`, or `high`;
-- runtime is `dotnet`;
-- runtime version is `10`;
-- compute is `container-apps`;
-- `minReplicas >= 0`;
-- `maxReplicas` is between 1 and 10;
-- `minReplicas <= maxReplicas`;
-- Service Bus queue names cannot be empty or duplicated;
-- workload identity is mandatory;
-- Application Insights is mandatory;
-- alert profile is `standard`;
-- monthly development budget is greater than zero.
+Automated tests cover valid specifications, malformed YAML and unsupported platform configurations.
 
-These constraints represent the initial catalog, not permanent Azure-wide limitations. Later phases can move catalog values into configuration while retaining the same validation boundary.
-
-## Exit Codes
-
-| Code | Meaning |
-| --- | --- |
-| 0 | Valid service specification |
-| 2 | Invalid CLI arguments |
-| 3 | File not found |
-| 4 | Invalid YAML or service specification |
-
-## Exit Criterion
-
-P1 is complete when:
-
-- a valid `pricing-api.yaml` returns exit code `0`;
-- malformed YAML is rejected;
-- policy-invalid specifications are rejected with useful field-level errors;
-- automated parsing and validator tests pass.
+Validation does not require Azure credentials or execute Terraform.

@@ -1,6 +1,6 @@
 # ADR-0001: Pull-Request-Driven Infrastructure Provisioning
 
-**Status:** Accepted  
+**Status:** Accepted
 **Date:** 2026-08-29
 
 ## Context

@@ -1,74 +1,58 @@
-# P3 — Remote Terraform State and GitHub OIDC
+# Remote Terraform State and GitHub OIDC
 
-## Goal
+AzureForge uses Azure Blob Storage for remote Terraform state and Microsoft Entra workload identity federation for GitHub Actions authentication.
 
-P3 establishes AzureForge's privileged CI authentication boundary and remote Terraform state foundation.
+## Bootstrap infrastructure
 
-The phase creates:
+The bootstrap configuration in `infra/bootstrap/platform` creates a dedicated resource group, storage account, private blob container and user-assigned managed identity.
 
-- an Azure resource group dedicated to bootstrap resources;
-- an Azure Storage account and private blob container for Terraform state;
-- blob versioning and seven-day delete retention;
-- a user-assigned managed identity for GitHub Actions;
-- a federated identity credential trusting only the `main` branch of `armsah/AzureForge-IDP`;
-- a container-scoped `Storage Blob Data Contributor` role assignment;
-- a GitHub Actions smoke workflow that proves OIDC login and AzureRM backend initialization without secrets.
+Blob versioning and seven-day delete retention protect Terraform state against accidental modification or deletion.
 
-## Security model
+The federated identity credential trusts the `main` branch of `armsah/AzureForge-IDP`. The bootstrap identity receives `Storage Blob Data Contributor` at container scope.
 
-AzureForge does not store an Azure client secret, storage account key, or SAS token in GitHub.
+Additional infrastructure deployment permissions are assigned separately.
 
-GitHub Actions requests an OIDC token from GitHub's token service. Microsoft Entra ID validates the federated credential subject and exchanges that token for a short-lived Azure access token.
+## Bootstrap procedure
 
-The P3 identity is intentionally limited to Terraform state access. Subscription-level deployment permissions are not granted in P3; later provisioning phases must add only the permissions they require.
+Terraform 1.7 or later, Azure CLI authentication and sufficient Azure permissions are required.
 
-## Bootstrap sequence
-
-The state store cannot use itself before it exists. Therefore `infra/bootstrap/platform` begins with local Terraform state and creates the remote-state infrastructure and GitHub identity.
-
-After creation, later Terraform roots use the AzureRM backend with Microsoft Entra authentication. The `remote-state-smoke` root exists only to prove backend access from GitHub OIDC.
-
-The local bootstrap state file must never be committed. Retain it securely until the bootstrap root is migrated or deliberately restructured in a later phase.
-
-## Required local prerequisites
-
-- Terraform >= 1.7
-- Azure CLI authenticated with `az login`
-- access to create resource groups, storage, managed identities, federated identity credentials, and role assignments in the target subscription
-
-## GitHub repository variables
-
-Configure these as GitHub Actions repository variables, not secrets:
-
-- `AZURE_CLIENT_ID`
-- `AZURE_TENANT_ID`
-- `AZURE_SUBSCRIPTION_ID`
-- `TF_STATE_STORAGE_ACCOUNT`
-
-These values identify Azure resources; they are not passwords.
-
-## P3 verification
-
-Local validation:
+Validate the bootstrap configuration:
 
 ```powershell
-.\scripts\test-p3-bootstrap.ps1
+./scripts/test-p3-bootstrap.ps1
 ```
 
-Azure bootstrap:
+Provision the bootstrap resources:
 
 ```powershell
-cd .\infra\bootstrap\platform
-Copy-Item .\terraform.tfvars.example .\terraform.tfvars
-# Edit terraform.tfvars before continuing.
+Set-Location infra/bootstrap/platform
+Copy-Item terraform.tfvars.example terraform.tfvars
+```
+
+Configure `terraform.tfvars` before continuing.
+
+```powershell
 terraform init
 terraform plan
 terraform apply
 terraform output
 ```
 
-Then configure the four GitHub repository variables using the Terraform outputs plus the tenant/subscription IDs.
+The bootstrap root initially uses local state because the remote backend does not yet exist. Retain the bootstrap state securely and never commit it to Git.
 
-Run the `P3 OIDC smoke test` workflow manually in GitHub Actions.
+## GitHub configuration
 
-P3 is complete when the workflow's Azure login succeeds and `terraform init` initializes the Azure Blob backend using OIDC with no long-lived Azure credential.
+Configure the following GitHub Actions repository variables using the Terraform outputs and Azure subscription information:
+
+- `AZURE_CLIENT_ID`
+- `AZURE_TENANT_ID`
+- `AZURE_SUBSCRIPTION_ID`
+- `TF_STATE_STORAGE_ACCOUNT`
+
+These identify Azure resources rather than storing authentication secrets.
+
+Run the `P3 OIDC smoke test` workflow to verify Azure authentication and remote backend initialization.
+
+The `infra/bootstrap/remote-state-smoke` configuration exists specifically to validate backend access.
+
+GitHub authentication does not require a stored Azure client secret, storage account key or SAS token.
